@@ -1,0 +1,1163 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>MTN Pulse</title>
+  <style>
+    :root {
+      --yellow:#ffc900;
+      --yellow-2:#ffd43b;
+      --navy:#303747;
+      --ink:#262929;
+      --blue:#0b4a70;
+      --muted:#aeb0ae;
+      --panel:#f6f7f5;
+    }
+    *{box-sizing:border-box}
+    body{margin:0;font-family:Arial,Helvetica,sans-serif;color:var(--ink);background:#e6e8e4;-webkit-font-smoothing:antialiased}
+    button,input{font:inherit}
+    button{cursor:pointer}
+    .phone{width:min(100%,512px);min-height:100vh;margin:auto;background:white;position:relative;overflow:hidden;box-shadow:0 0 30px #29332b0b}
+    .status{height:78px;background:var(--yellow);display:flex;align-items:center;padding:0 22px}.status[hidden]{display:none}
+    .header{height:100%;width:100%;display:flex;align-items:center;justify-content:center;position:relative}
+    .logo-oval{position:absolute;left:0;top:50%;transform:translateY(-50%) scaleX(.95);width:54px;height:36px;border:2.5px solid #111;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:900}
+    .header-title{font-size:20px;font-weight:500;letter-spacing:.1px}
+    .header-title strong{font-weight:800}.back{position:absolute;left:2px;border:0;background:none;font-size:30px;line-height:1;padding:4px}
+    .screen{display:none;padding-bottom:92px}.screen.active{display:block}
+    .home-main{border-radius:25px 25px 0 0;background:white;margin-top:-1px;padding:28px 23px 24px}
+    .section-row{display:flex;align-items:center;justify-content:space-between}
+    .section-row h2{font-size:19px;margin:0;font-weight:700}.view-all{border:0;background:none;font-size:13px;font-weight:600;padding:5px 0}.view-all b{display:inline-grid;place-items:center;width:16px;height:16px;border-radius:50%;background:#111;color:white;font-size:11px;margin-left:6px}
+    .refresh{font-size:21px;margin-right:10px}
+    .balance-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px 14px;margin-top:21px}
+    .balance-card{height:116px;border:1.5px solid #ffd43b;border-radius:13px;overflow:hidden;background:white;box-shadow:0 3px 10px #2528200c}
+    .balance-head{height:51px;background:linear-gradient(135deg,#ffc900,#ffd953);display:flex;align-items:center;padding:0 11px;font-size:13px;font-weight:800;text-transform:uppercase;gap:7px}
+    .balance-head .ico{font-size:17px}.balance-value{height:64px;padding:9px 11px}.balance-value strong{display:block;font-size:22px;line-height:29px;white-space:nowrap}.balance-value span{display:block;font-size:11px;font-weight:800;margin-top:1px}
+    .balance-card:last-child .balance-value strong{font-size:clamp(13px,3.3vw,17px);letter-spacing:-.2px}
+    .asof{text-align:center;height:98px;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:700;line-height:1.5}
+    .upgrade-banner{width:100%;min-height:56px;display:flex;align-items:center;gap:11px;padding:9px 12px;border:1px solid #eee6bc;border-radius:13px;background:#fff9dc;text-align:left;color:#34352d}
+    .upgrade-mark{width:35px;height:35px;border-radius:10px;background:#ffdc52;display:grid;place-items:center;font-size:12px;font-weight:900}
+    .upgrade-banner>span:nth-child(2){flex:1}.upgrade-banner strong,.upgrade-banner small{display:block}.upgrade-banner strong{font-size:12px}.upgrade-banner small{font-size:10px;color:#777366;margin-top:3px}
+    .quick-title{margin:8px 0 17px}.quick-title h2{font-size:20px;margin:0}.quick-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+    .quick{height:104px;border:0;border-radius:12px;background:var(--navy);color:white;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:7px}
+    .quick-wide{grid-column:span 2}.quick .qicon{height:38px;font-size:29px;display:grid;place-items:center;margin-bottom:9px}.quick span{font-size:12px;font-weight:700}
+    .pulse-name{font-size:18px!important}.pulse-name em{font-style:normal;color:#bbb}.call-name{color:#b16aa9}
+    .caller-tune-logo{height:auto!important;display:flex!important;flex-direction:column;align-items:center;justify-content:center;gap:2px;margin:0!important}.caller-tune-logo svg{width:76px;height:34px;display:block}.caller-tune-logo span{font-size:12px;font-weight:800}
+    .fun-title{font-size:19px;font-weight:500;margin:22px 0 12px}
+    .promo-row{display:grid;grid-template-columns:1fr 1fr;gap:10px}.promo{height:100px;border-radius:12px;overflow:hidden;background:#f0ad36;position:relative}
+    .promo-one{background:linear-gradient(135deg,#c8cbbf,#bba968 55%,#202b21)}
+    .promo-two{background:linear-gradient(135deg,#163d41,#b96d40)}
+    .promo-art{position:absolute;top:3px;right:7px;width:112px;height:61px;pointer-events:none}.promo-art svg{width:100%;height:100%;display:block}
+    .bottom-nav{position:absolute;z-index:20;left:0;right:0;bottom:0;height:76px;border-top:1px solid #ececea;background:#fff;display:grid;grid-template-columns:repeat(4,1fr);padding:7px 0 5px}
+    .nav-item{border:0;background:none;color:#252525;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:13px;font-weight:600;gap:5px;transition:color .18s ease,transform .18s ease}
+    .nav-item .nicon{font-size:25px;line-height:23px}.nav-item.active{color:#e9b900}.phone:has(.bottom-nav) .screen.active{min-height:calc(100vh - 154px)}
+
+    .momo-main,.send-main{background:white;border-radius:25px 25px 0 0;padding:30px 23px 20px;min-height:calc(100vh - 154px)}
+    .rule{height:1px;background:#8f918f;margin:24px 0 28px}.momo-card{height:112px;border:3px solid #08789d;border-left-width:8px;border-radius:14px;display:flex;align-items:center;padding:20px 18px;gap:13px}
+    .momo-badge{width:62px;height:62px;border-radius:12px;background:#263746;position:relative;display:grid;place-items:center;color:#313b46;font-size:32px;font-weight:900}
+    .momo-badge:before{content:"";position:absolute;inset:8px;border:4px solid #4d5a67;border-radius:50%}
+    .momo-badge:after{content:"M";position:absolute;color:#ffc900;font-size:18px}
+    .momo-info{flex:1}.momo-label{font-size:13px;color:#bac0c0;font-weight:700}.momo-label b{display:inline-grid;place-items:center;width:18px;height:18px;border-radius:50%;background:#ffc900;color:white;margin-right:7px;font-size:11px}
+    .momo-balance{font-size:23px;font-weight:800;margin:8px 0 7px}.momo-balance .eye{float:right;color:#a7aead;font-size:18px}.momo-login{font-size:11px;color:#9fa5a3}
+    .sub-title{font-size:20px;margin:23px 0}.service-grid{display:grid;grid-template-columns:repeat(3,1fr);row-gap:22px}
+    .service{text-align:center;border:0;background:none;color:#4a4b4b}.service-icon{width:88px;height:88px;max-width:100%;border-radius:50%;background:#075c82;color:white;display:grid;place-items:center;margin:0 auto 11px;font-size:34px;box-shadow:0 4px 12px #063e5824}.service span{font-size:15px;font-weight:700}.broadband-title{font-size:19px;margin:24px 0 14px}.broadband-card{height:116px;border-radius:16px;overflow:hidden;background:linear-gradient(115deg,#203d35 0%,#245951 52%,#102a37 100%);position:relative;padding:20px 18px;color:white}
+    .broadband-card:before{content:"";position:absolute;right:34px;top:8px;width:92px;height:92px;border-radius:50%;background:#e6ffe41a}
+    .broadband-art{position:absolute;z-index:1;right:8px;top:7px;width:128px;height:102px;pointer-events:none}.broadband-art svg{width:100%;height:100%;display:block}
+    .broadband-card strong{position:relative;z-index:2;display:block;max-width:63%;font-size:clamp(15px,4vw,19px);font-style:normal;line-height:1.15}.broadband-card button{position:relative;border:0;background:none;color:white;font-size:14px;font-weight:700;margin-top:14px;padding:0}
+    .broadband-card button b{display:inline-grid;place-items:center;width:19px;height:19px;border-radius:50%;background:#ffc900;color:white;margin-left:7px;font-size:12px}
+    .broadband-card{width:100%;border:0;text-align:left;font:inherit}.broadband-card span{position:relative;z-index:2;display:block;color:white;font-size:12px;font-weight:700;margin-top:8px}
+
+    .send-main{padding:30px 23px calc(94px + env(safe-area-inset-bottom))}.send-main h2{font-size:17px;margin:0 0 27px}.send-form-label{font-size:13px;font-weight:700;margin-bottom:12px}.network-select{appearance:none;width:100%;height:62px;border:0;border-radius:17px;background:#4a4a4a;color:white;padding:0 48px 0 25px;font-size:17px;font-weight:700;margin-bottom:24px;background-image:linear-gradient(45deg,transparent 50%,#fff 50%),linear-gradient(135deg,#fff 50%,transparent 50%);background-position:calc(100% - 24px) 26px,calc(100% - 18px) 26px;background-size:6px 6px,6px 6px;background-repeat:no-repeat}.network-select option{background:#fff;color:#262929}
+    .send-field{width:100%;height:62px;border:1px solid #b4b4b2;border-radius:5px;padding:0 20px;font-size:16px;margin-bottom:20px;background:white;color:#333}.send-field::placeholder{color:#777}
+    .field-wrap{position:relative}.contact{position:absolute;right:14px;top:14px;width:34px;height:34px;border:0;border-radius:6px;background:#111;color:white;font-size:19px}.send-next{position:fixed;z-index:18;left:50%;bottom:calc(18px + env(safe-area-inset-bottom));width:min(456px,calc(100vw - 56px));height:62px;border:0;border-radius:40px;background:#ffc900;font-size:15px;font-weight:800;transform:translateX(-50%)}.send-next:active{transform:translateX(-50%) scale(.98)}
+    .transfer-review-screen{padding:0 0 calc(120px + env(safe-area-inset-bottom));min-height:calc(100vh - 78px);background:#efefef}
+    .transfer-review-intro{text-align:center;padding:30px 20px 25px;background:#ececec}.transfer-review-intro h1{font-size:20px;margin:0 0 18px}.transfer-review-intro p{font-size:14px;font-weight:700;line-height:1.5;margin:0}
+    .transfer-details{background:#f8f8f8;border-radius:30px 30px 0 0;padding:28px 24px 30px}.transfer-details h2{font-size:16px;margin:0 0 10px}.transfer-details h2:not(:first-child){margin-top:28px}
+    .transfer-detail-row{display:grid;grid-template-columns:1fr auto;gap:14px;padding:9px 0;border-top:1px solid #dedede;font-size:13px;align-items:center}.transfer-detail-row strong{text-align:right;font-size:13px;overflow-wrap:anywhere}.transfer-detail-row.total{font-size:16px}.transfer-detail-row.total strong{font-size:18px}
+    .transfer-balance{margin-top:28px;border-radius:16px;overflow:hidden;background:#fff;box-shadow:0 6px 16px #1112}.transfer-balance .balance-line{display:flex;justify-content:space-between;gap:12px;padding:19px 20px;font-size:14px;font-weight:800}.transfer-balance p{margin:0;background:#e4e4e4;padding:16px 20px;font-size:13px;line-height:1.5;font-weight:700}
+    .transfer-demo-note{text-align:center;font-size:11px;line-height:1.5;color:#69716d;margin:20px 4px}
+    .transfer-actions{position:fixed;z-index:21;left:0;right:0;bottom:0;width:min(100%,512px);margin:auto;display:grid;grid-template-columns:1fr 1fr;gap:18px;padding:18px 28px calc(18px + env(safe-area-inset-bottom));background:#fff;box-shadow:0 -5px 22px #1111}
+    .transfer-actions button{height:62px;border-radius:40px;font-size:14px;font-weight:800}.transfer-close{border:2px solid #303030;background:#fff;color:#303030}.transfer-pay,.transfer-done{border:0;background:var(--yellow);color:#252525}
+    .transfer-success-content{min-height:100vh;padding:36px 28px calc(110px + env(safe-area-inset-bottom));background:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center}
+    .success-illustration{width:min(100%,280px);height:220px;margin:0 auto 24px}.success-illustration svg{width:100%;height:100%}
+    .transfer-success-content h1{font-size:25px;margin:0 0 14px}.transfer-success-content p{font-size:15px;line-height:1.55;margin:0 0 10px;color:#424744}.transfer-success-content .success-balance{font-size:14px;font-weight:800;margin-top:15px}
+    .transfer-done-wrap{position:fixed;z-index:21;left:0;right:0;bottom:0;width:min(100%,512px);margin:auto;padding:14px 28px calc(18px + env(safe-area-inset-bottom));background:#fff}.transfer-done{width:100%;height:64px;border-radius:40px;font-size:15px;font-weight:800;box-shadow:0 5px 14px #b3990060}
+    .caller-tune-feature{display:flex;align-items:center;gap:15px;padding:16px;border-radius:17px;background:linear-gradient(120deg,#fff7d2,#fff);border:1px solid #f2df8b;margin:10px 0 18px}.caller-tune-feature svg{width:78px;height:48px;flex:none}.caller-tune-feature strong{font-size:15px}.caller-tune-feature p{font-size:11px;color:#6e7671;line-height:1.45;margin:5px 0 0}
+    .more-screen-content{min-height:calc(100vh - 106px);padding:0 0 100px;background:#eee}.more-profile-hero{min-height:258px;background:#e5e5e5;display:flex;align-items:center;flex-direction:column;padding:0 20px 24px;text-align:center}
+    .profile-avatar{position:relative;width:134px;height:134px;margin-top:-58px;border:7px solid #fff;border-radius:50%;background:var(--yellow);color:white;display:grid;place-items:center}.profile-avatar svg{width:73px;height:73px}.avatar-plus{position:absolute;right:-2px;bottom:0;width:34px;height:34px;border:5px solid #fff;background:var(--yellow);color:#292929;border-radius:50%;font-size:25px;line-height:24px;font-weight:700}
+    .more-profile-name{font-size:22px;font-weight:800;margin:22px 0 9px}.more-profile-number{font-size:14px;font-weight:700;color:#999;margin:0 0 14px}.more-account-button{height:48px;min-width:190px;border:3px solid #333;border-radius:28px;background:transparent;font-size:12px;font-weight:800;padding:0 18px}
+    .more-sections{padding:25px 28px 0}.more-section{margin-bottom:34px}.more-section h2{font-size:20px;color:#999;margin:0 0 22px;font-weight:700}    .more-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:22px 12px}.more-grid.two-col{grid-template-columns:repeat(2,minmax(0,1fr));justify-content:start}.more-grid.three-col{grid-template-columns:repeat(3,minmax(0,1fr))}
+    .more-tile{border:0;background:transparent;color:#292d2b;text-decoration:none;display:flex;flex-direction:column;align-items:center;gap:12px;text-align:center;padding:0 2px;font-size:14px;line-height:1.3;font-weight:700;min-width:0}
+    .more-icon{width:72px;height:72px;border:3px solid #ffd538;border-radius:18px;background:#fff;display:grid;place-items:center;font-size:30px;color:#333;flex:none}.more-tools .more-icon{width:58px;height:58px;border-radius:16px;font-size:24px}.more-tools .more-tile{font-size:11px}
+    @media(max-width:380px){.transfer-details{padding-left:18px;padding-right:18px}.transfer-actions{padding-left:18px;padding-right:18px;gap:12px}.more-sections{padding-left:18px;padding-right:18px}.more-grid{gap:20px 8px}.more-icon{width:62px;height:62px}.more-tools .more-icon{width:52px;height:52px}.more-tile{font-size:12px}}
+    .toast{position:fixed;z-index:70;left:50%;bottom:calc(92px + env(safe-area-inset-bottom));transform:translate(-50%,20px);background:#202020;color:white;border-radius:10px;padding:12px 18px;font-size:13px;opacity:0;pointer-events:none;transition:.2s;max-width:calc(100vw - 32px);text-align:center}.toast.show{opacity:1;transform:translate(-50%,0)}
+    .refresh{border:0;background:none;color:inherit;padding:0;vertical-align:middle;cursor:pointer}
+    .balance-card{cursor:pointer;transition:transform .18s ease,box-shadow .18s ease}
+    .balance-card:hover{transform:translateY(-2px);box-shadow:0 7px 18px #25282015}
+    .eye{border:0;background:none;padding:2px 4px;color:#8e9894;font-size:17px;vertical-align:middle}
+    .promo{border:0;text-align:left;color:white;padding:16px;display:flex;flex-direction:column;justify-content:flex-end}
+    .promo strong{font-size:15px}.promo span{font-size:11px;margin-top:5px}
+    .screen-content{padding:24px 22px 105px;background:#f7f8f5;min-height:calc(100vh - 78px);border-radius:24px 24px 0 0}
+    .page-title{font-size:21px;line-height:1.25;margin:0 0 5px;font-weight:800;letter-spacing:-.35px}
+    .page-subtitle{font-size:13px;line-height:1.5;color:#69716d;margin:0 0 20px}
+    .page-top{display:flex;align-items:center;justify-content:space-between;margin-bottom:19px}
+    .back-inline{border:1px solid #e4e7e2;background:#fff;border-radius:50%;width:38px;height:38px;font-size:23px;line-height:1}
+    .panel{background:white;border:1px solid #e8ebe6;border-radius:17px;padding:16px;margin:12px 0;box-shadow:0 3px 14px #28352b08}
+    .panel h3{font-size:15px;margin:0 0 6px}.panel p{font-size:12px;line-height:1.5;color:#6e7671;margin:5px 0}
+    .row{display:flex;align-items:center;justify-content:space-between;gap:12px}
+    .pill{display:inline-flex;align-items:center;border-radius:999px;background:#fff6cd;padding:6px 9px;font-size:10px;color:#544509;font-weight:700}
+    .primary-action,.secondary-action{min-height:46px;border:0;border-radius:12px;padding:11px 15px;font-weight:800;font-size:13px}
+    .primary-action{background:#07845b;color:white}.secondary-action{background:#edf3ef;color:#174d3b}
+    .primary-action.full{width:100%;margin-top:12px}.secondary-action.full{width:100%;margin-top:10px}
+    .list-button{width:100%;min-height:58px;background:white;border:1px solid #e8ebe6;border-radius:14px;padding:11px 13px;text-align:left;display:flex;align-items:center;gap:11px;margin:8px 0;color:var(--ink)}
+    .list-icon{width:36px;height:36px;border-radius:11px;background:#fff5c4;display:grid;place-items:center;font-size:18px;flex:none}
+    .list-copy{flex:1}.list-copy strong{display:block;font-size:13px}.list-copy small{display:block;color:#737b76;font-size:11px;margin-top:3px}
+    .list-arrow{font-size:20px;color:#829087}
+    .search-wrap{position:relative;margin:14px 0}.search-wrap input{width:100%;height:45px;border:1px solid #dde2dc;border-radius:12px;background:white;padding:0 14px 0 39px;font-size:13px}
+    .search-wrap:before{content:"⌕";position:absolute;left:14px;top:8px;color:#79837d;font-size:23px}
+    .filters{display:flex;gap:7px;overflow:auto;margin:13px 0;padding:2px 0 5px;scrollbar-width:none}.filters::-webkit-scrollbar{display:none}
+    .filter-chip{white-space:nowrap;border:1px solid #e2e6e1;background:white;border-radius:999px;padding:8px 12px;font-size:11px;font-weight:700;color:#535d57}
+    .filter-chip.active{border-color:#07845b;background:#eaf4ef;color:#087551}
+    .product-card{background:white;border:1px solid #e6eae5;border-radius:16px;padding:15px;margin:10px 0}
+    .product-card h3{font-size:14px;margin:0 0 4px}.product-card p{font-size:11px;color:#737b76;margin:0}.product-meta{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:13px}
+    .product-price{font-size:15px;font-weight:800}.product-card[hidden]{display:none}
+    .form-label{display:block;font-size:12px;font-weight:700;margin:12px 0 6px}
+    .form-control{width:100%;min-height:45px;border:1px solid #dce1dc;border-radius:11px;background:white;padding:10px 12px;font-size:13px;color:#252a26}
+    textarea.form-control{min-height:90px;resize:vertical}
+    .hint{font-size:10px;color:#757d77;line-height:1.5}
+    .check-row{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:13px 0;border-bottom:1px solid #eff1ee;font-size:12px}.check-row:last-child{border-bottom:0}
+    .switch{appearance:none;width:42px;height:24px;border-radius:99px;background:#c9cfca;position:relative;transition:background .2s;flex:none}
+    .switch:before{content:"";position:absolute;width:18px;height:18px;left:3px;top:3px;background:white;border-radius:50%;transition:transform .2s}
+    .switch:checked{background:#07845b}.switch:checked:before{transform:translateX(18px)}
+    .empty{text-align:center;background:white;border:1px dashed #d8ded8;border-radius:16px;padding:26px 16px;color:#737b76;font-size:12px}
+    .empty strong{display:block;color:#303a34;font-size:14px;margin-bottom:6px}
+    .modal-backdrop{position:fixed;inset:0;z-index:50;background:#10171275;display:flex;align-items:flex-end;justify-content:center;padding:12px 12px calc(12px + env(safe-area-inset-bottom))}
+    .modal-backdrop[hidden]{display:none}
+    .modal{width:min(100%,488px);max-height:min(82vh,680px);overflow:auto;background:#fff;border-radius:22px;padding:20px;box-shadow:0 20px 70px #10171240;animation:modal-in .2s ease-out}
+    .modal-head{display:flex;align-items:center;justify-content:space-between;gap:14px;margin-bottom:13px}
+    .modal-head h2{font-size:17px;margin:0}.modal-close{width:34px;height:34px;border:0;border-radius:50%;background:#f1f3ef;font-size:21px}
+    .modal-copy{font-size:12px;line-height:1.55;color:#636d66}
+    @keyframes modal-in{from{opacity:.5;transform:translateY(14px)}to{opacity:1;transform:translateY(0)}}
+    .sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+    .header-profile{border:0;background:transparent;padding:7px 9px;border-radius:10px;font-size:inherit;color:inherit}
+    .screen{scroll-margin-top:12px}
+    [data-reduce-motion="true"] *,[data-reduce-motion="true"] *::before,[data-reduce-motion="true"] *::after{animation-duration:.01ms!important;transition-duration:.01ms!important}
+    .bottom-nav{position:fixed;left:0;right:auto;width:inherit;transform:none;padding-bottom:calc(5px + env(safe-area-inset-bottom))}
+    button{transition:filter .18s ease,transform .18s ease}
+    button:hover{filter:brightness(.97)}
+    button:active{transform:scale(.98)}
+    button:focus-visible,input:focus-visible{outline:2px solid #0b7090;outline-offset:2px}
+    .screen{animation:screen-in .24s ease-out}
+    @keyframes screen-in{from{opacity:.75;transform:translateY(4px)}to{opacity:1;transform:translateY(0)}}
+    @media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;transition-duration:.01ms!important}}
+    @media(max-width:380px){.home-main,.momo-main,.send-main{padding-left:17px;padding-right:17px}.balance-grid{gap:10px}.balance-value strong{font-size:19px}.balance-head{font-size:11px}.quick-grid{gap:8px}.quick{height:94px}.quick span{font-size:11px}.service-icon{width:76px;height:76px}.service span{font-size:13px}.momo-card{padding:13px 10px;gap:9px}.momo-badge{width:48px;height:48px}.momo-balance{font-size:20px}}
+    @media(min-width:513px){.phone{min-height:100vh;border-left:1px solid #dfe2dc;border-right:1px solid #dfe2dc}.bottom-nav{width:inherit;left:50%;transform:translateX(-50%)}}
+  </style>
+</head>
+<body>
+  <div class="phone">
+    <div class="status"><div class="header" id="header"></div></div>
+
+    <main class="screen active" id="home">
+      <div class="home-main">
+        <div class="section-row"><h2>Balances <button class="refresh" data-action="refresh" aria-label="Refresh demo balances">↻</button></h2><button class="view-all" data-action="balances">View all <b>›</b></button></div>
+        <div class="balance-grid">
+          <article class="balance-card" role="button" tabindex="0" data-screen-link="airtime"><div class="balance-head"><span class="ico">◔</span>Airtime</div><div class="balance-value"><strong id="airtimeValue">GHS 19.17</strong><span>BONUS: GHS 0</span></div></article>
+          <article class="balance-card" role="button" tabindex="0" data-screen-link="shop"><div class="balance-head"><span class="ico">↕</span>Data</div><div class="balance-value"><strong id="dataValue">12.32 GB</strong><span>BONUS: 0 MB</span></div></article>
+          <article class="balance-card" role="button" tabindex="0" data-screen-link="shop"><div class="balance-head"><span class="ico">↓</span>Voice</div><div class="balance-value"><strong id="voiceValue">11.17 MIN</strong><span>SMS: <b id="smsValue">50</b></span></div></article>
+          <article class="balance-card" role="button" tabindex="0" data-screen-link="broadband"><div class="balance-head"><span class="ico">⌁</span>Broadband</div><div class="balance-value"><strong>GET CONNECTED</strong><span>CLICK HERE</span></div></article>
+        </div>
+        <div class="asof" id="asofLabel"></div>
+        <button class="upgrade-banner" data-action="upgrade"><span class="upgrade-mark">4G</span><span><strong>Check 4G readiness</strong><small>Device guide · </small></span><span class="list-arrow">›</span></button>
+        <div id="lowBalanceNotice" class="panel" hidden><h3>Wallet running low</h3><p>Your sample MoMo balance is below GH₵ 50.</p><button class="secondary-action" data-action="momo">Review wallet</button></div>
+        <div class="section-row quick-title"><h2>Quick access</h2><button class="view-all" data-action="services">View all <b>›</b></button></div>
+        <div class="quick-grid">
+          <button class="quick" data-action="shop"><div class="qicon">↕</div><span>Data Bundle</span></button>
+          <button class="quick" data-action="just4u"><div class="qicon">♙</div><span>Just4U</span></button>
+          <button class="quick" data-action="mashup"><div class="qicon">▱</div><span>Mashup</span></button>
+          <button class="quick" data-action="contact"><div class="qicon">▣</div><span>Contact us</span></button>
+          <button class="quick quick-wide" data-action="rewards"><div class="qicon pulse-name" style="color:#ffc900">MTN <em>Pulse</em></div></button>
+          <button class="quick quick-wide" data-action="callertunez" aria-label="Open MTN CallerTunez"><div class="qicon caller-tune-logo"><svg viewBox="0 0 96 44" aria-hidden="true"><ellipse cx="39" cy="22" rx="35" ry="17" fill="#ffc900" stroke="#fff" stroke-width="2"/><text x="39" y="27" text-anchor="middle" font-size="16" font-weight="900" fill="#242a36">MTN</text><path d="M78 15v16m0-16 11-3v15" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><circle cx="75" cy="32" r="4" fill="#fff"/><circle cx="86" cy="29" r="4" fill="#fff"/></svg><span>CallerTunez</span></div></button>
+        </div>
+        <div class="fun-title">Fun &amp; Games</div>
+        <div class="promo-row">
+          <button class="promo promo-one" data-action="games" aria-label="Explore demo games">
+            <div class="promo-art" aria-hidden="true"><svg viewBox="0 0 160 82"><path d="M35 26h90c11 0 18 8 16 19l-5 20c-2 8-10 11-17 5l-18-15H59L41 70c-7 6-15 3-17-5l-5-20c-2-11 5-19 16-19Z" fill="#f7f8f0" stroke="#243348" stroke-width="4" stroke-linejoin="round"/><path d="M46 38v22m-11-11h22" stroke="#0a8c76" stroke-width="6" stroke-linecap="round"/><circle cx="112" cy="43" r="5" fill="#e75b73"/><circle cx="125" cy="55" r="5" fill="#f3b522"/><path d="m76 8 4 8 9 1-7 6 2 9-8-5-8 5 2-9-7-6 9-1Z" fill="#ffe16b"/></svg></div>
+            <strong>Fun &amp; Games</strong><span>Play &amp; explore ›</span>
+          </button>
+          <button class="promo promo-two" data-action="travel" aria-label="Explore travel eSIM">
+            <div class="promo-art" aria-hidden="true"><svg viewBox="0 0 160 82"><circle cx="79" cy="42" r="30" fill="#f6c84a" stroke="#fff" stroke-width="3"/><path d="M50 42h58M79 12c-11 11-15 21-15 30s4 20 15 30m0-60c11 11 15 21 15 30s-4 20-15 30M58 25c12 9 30 9 42 0m-42 34c12-9 30-9 42 0" fill="none" stroke="#176b74" stroke-width="3"/><path d="m116 17 20 3-8 7 3 13-7-8-10 1 5-8Z" fill="#fff" stroke="#0c424a" stroke-width="2" stroke-linejoin="round"/><rect x="111" y="47" width="28" height="26" rx="5" fill="#fff" stroke="#0c424a" stroke-width="2"/><path d="M119 52h12v15h-12z" fill="#ffc900"/><text x="125" y="64" text-anchor="middle" font-size="6" font-weight="900" fill="#183d44">eSIM</text></svg></div>
+            <strong>Travel eSIM</strong><span>Stay connected ›</span>
+          </button>
+        </div>
+        <div class="section-row quick-title"><h2>Recent activity</h2><button class="view-all" data-action="activity">View all <b>›</b></button></div>
+        <div id="recentActivity"></div>
+      </div>
+    </main>
+
+    <main class="screen" id="momo">
+      <div class="momo-main">
+        <div class="rule"></div>
+        <div class="momo-card">
+          <div class="momo-badge"></div>
+          <div class="momo-info"><div class="momo-label"><b>G</b> MoMo Balance</div><div class="momo-balance">GHS <span id="masked">******</span> <button class="eye" id="eye" aria-label="Show MoMo balance" aria-pressed="false">◉</button></div><div class="momo-login">Demo wallet · local to this browser</div></div>
+        </div>
+        <h2 class="sub-title">Services</h2>
+        <div class="service-grid">
+          <button class="service" data-action="send"><div class="service-icon">♙+</div><span>Send MoMo</span></button>
+          <button class="service" data-action="statement"><div class="service-icon">▦</div><span>Statement</span></button>
+          <button class="service" data-action="cashout"><div class="service-icon">▣</div><span>Cashout</span></button>
+          <button class="service" data-action="approvals"><div class="service-icon">▤✓</div><span>Approvals</span></button>
+          <button class="service" data-action="momopay"><div class="service-icon">▧</div><span>MoMo Pay</span></button>
+          <button class="service" data-action="banks"><div class="service-icon">♢</div><span>Bank Services</span></button>
+        </div>
+        <h2 class="broadband-title">Get Broadband</h2>
+        <button class="broadband-card" data-action="broadband"><strong>Get fibre broadband<br>for your home!</strong><span>Check availability <b>›</b></span><div class="broadband-art" aria-hidden="true"><svg viewBox="0 0 150 120"><path d="m40 45 34-29 34 29v34H40Z" fill="#e7f3df" stroke="#173d3e" stroke-width="4" stroke-linejoin="round"/><path d="M63 79V56h22v23" fill="#f6cb48" stroke="#173d3e" stroke-width="4" stroke-linejoin="round"/><rect x="53" y="40" width="42" height="8" rx="4" fill="#0e5d69"/><path d="M74 39V27m-15-5c8-8 22-8 30 0m-39-7c13-14 35-14 48 0" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round"/><circle cx="74" cy="37" r="4" fill="#ffc900"/></svg></div></button>
+      </div>
+    </main>
+
+    <main class="screen" id="send">
+      <div class="send-main">
+        <h2>Sending MoMo to MoMo wallets</h2>
+        <label class="send-form-label" for="network">Select Network</label>
+        <select class="network-select" id="network" aria-label="Select MoMo network"><option value="MTN">MTN</option><option value="Telecel">Telecel</option><option value="AirtelTigo">AirtelTigo</option></select>
+        <div class="field-wrap"><label class="sr-only" for="number">Recipient mobile number</label><input class="send-field" id="number" inputmode="tel" autocomplete="tel" placeholder="Enter Number..." required><button class="contact" type="button" data-action="contacts" aria-label="Choose a demo contact">♟</button></div>
+        <label class="sr-only" for="amount">Amount in Ghana cedis</label><input class="send-field" id="amount" inputmode="decimal" type="number" min="0.01" step="0.01" placeholder="Enter Amount" required>
+        <label class="sr-only" for="reference">Payment reference</label><input class="send-field" id="reference" maxlength="40" placeholder="Enter reference">
+        <button class="send-next" id="nextBtn">NEXT</button>
+      </div>
+    </main>
+
+    <main class="screen" id="dynamicScreen" aria-live="polite"></main>
+
+    <nav class="bottom-nav" id="bottomNav">
+      <button class="nav-item active" data-screen="home"><span class="nicon">⌂</span><span>Home</span></button>
+      <button class="nav-item" data-screen="shop"><span class="nicon">▣</span><span>Shop</span></button>
+      <button class="nav-item" data-screen="momo"><span class="nicon">◓</span><span>MoMo</span></button>
+      <button class="nav-item" data-screen="more"><span class="nicon">⋮</span><span>More</span></button>
+    </nav>
+    <div class="modal-backdrop" id="modalBackdrop" hidden>
+      <section class="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+        <div class="modal-head"><h2 id="modalTitle"></h2><button class="modal-close" data-action="close-modal" aria-label="Close dialog">×</button></div>
+        <div id="modalContent"></div>
+      </section>
+    </div>
+    <div class="toast" id="toast"></div>
+  </div>
+  <script>
+    (() => {
+      "use strict";
+
+      const STORAGE_KEY = "mtn-pulse-local-demo-v1";
+      const DEFAULT_ACCOUNTS = [
+        { number:"024 456 7890", name:"Derick", type:"Mobile", airtime:19.17, data:12.32, voice:11.17, sms:50, momo:5400 },
+        { number:"050 223 1186", name:"Derick", type:"Broadband", airtime:18.75, data:2.1, voice:62, sms:25, momo:320.50 },
+        { number:"055 901 4420", name:"Derick", type:"Mobile", airtime:65, data:15.6, voice:510, sms:100, momo:849 }
+      ];
+      const CATALOG = [
+        { id:"data-2", name:"2GB · 7 days", description:"Everyday data for browsing and messaging.", category:"data", price:12, data:2 },
+        { id:"data-6", name:"6GB · 30 days", description:"A little extra room for the month.", category:"data", price:25, data:6 },
+        { id:"data-12", name:"12GB · 30 days", description:"A full month of streaming and browsing.", category:"data", price:40, data:12 },
+        { id:"voice-100", name:"100 voice minutes", description:"Local calls for the week.", category:"voice", price:8, voice:100 },
+        { id:"social-1", name:"Social bundle · 1GB", description:"A small social data demo bundle.", category:"social", price:6, data:1 },
+        { id:"video-3", name:"Video bundle · 3GB", description:"Video-focused data bundle concept.", category:"video", price:18, data:3 },
+        { id:"app-2", name:"App bonus · 2GB", description:"App-specific bonus concept for this demo.", category:"apps", price:10, data:2 },
+        { id:"adwumapa", name:"Adwumapa · 4GB", description:"A value bundle concept for this demo.", category:"adwumapa", price:20, data:4 },
+        { id:"just4u", name:"Just4U · 1.5GB", description:"A sample personalized bundle offer.", category:"just4u", price:9, data:1.5 }
+      ];
+      const FILTERS = [["all","All"],["data","Data"],["voice","Voice"],["social","Social"],["video","Video"],["apps","App bonus"],["adwumapa","Adwumapa"],["just4u","Just4U"]];
+      const DEFAULT_SETTINGS = { lowBalanceAlerts:true, maskWallet:false, reduceMotion:false };
+      const baseState = () => ({
+        stateVersion:3,
+        accounts:DEFAULT_ACCOUNTS.map(account=>({...account})),
+        selectedAccount:0,
+        settings:{...DEFAULT_SETTINGS},
+        transactions:[
+          { id:"sample-call", title:"Call · 020 123 4567", detail:"Sample activity · 8 min", amount:-3.60, time:"Yesterday", kind:"sample" },
+          { id:"sample-data", title:"Data bundle · 2GB", detail:"Sample activity", amount:-12, time:"22 Dec", kind:"sample" }
+        ],
+        subscriptions:[],
+        approvals:[{ id:"approval-sample", title:"Sample utility approval", detail:"Local demo request", amount:15.50, status:"pending" }],
+        requests:[],
+        paymentMethod:"",
+        rewards:1240,
+        callerTune:"",
+        gamePlays:0,
+        notificationsRead:false,
+        lastTransfer:null
+      });
+      const header = document.getElementById("header");
+      const modalBackdrop = document.getElementById("modalBackdrop");
+      const modalContent = document.getElementById("modalContent");
+      const toastElement = document.getElementById("toast");
+      const routeNames = new Set(["balances","airtime","services","shop","just4u","mashup","contact","callertunez","rewards","games","travel","broadband","more","profile","settings","activity","notifications","statement","cashout","approvals","momopay","banks","xtratime","upgrade","subscriptions","fraud","send-review","send-success"]);
+      let state = loadState();
+      let currentRoute = "home";
+      let routeStack = [];
+      let walletVisible = false;
+      let walletVisibilityTouched = false;
+      let pendingTransfer = null;
+      let transferResult = null;
+      let toastTimer = 0;
+      let modalReturnFocus = null;
+
+      function loadState() {
+        try {
+          const saved = localStorage.getItem(STORAGE_KEY);
+          if (!saved) return baseState();
+          const parsed = JSON.parse(saved);
+          const defaults = baseState();
+          if (!parsed || typeof parsed !== "object") return defaults;
+          const accounts=Array.isArray(parsed.accounts) && parsed.accounts.length
+            ? parsed.accounts.map((account,index)=>({...defaults.accounts[index % defaults.accounts.length],...account}))
+            : defaults.accounts;
+          const transactions=Array.isArray(parsed.transactions) ? parsed.transactions : defaults.transactions;
+          const isSeedActivity=transactions.every(transaction=>transaction.id==="sample-call" || transaction.id==="sample-data");
+          if (parsed.stateVersion !== 3 && isSeedActivity && (accounts[0].momo===1284.2 || accounts[0].momo===5000)) accounts[0].momo=5400;
+          return {
+            ...defaults,
+            ...parsed,
+            stateVersion:3,
+            accounts,
+            selectedAccount:Number.isInteger(parsed.selectedAccount) && parsed.selectedAccount >= 0 ? parsed.selectedAccount : 0,
+            settings:{...DEFAULT_SETTINGS,...(parsed.settings || {})},
+            transactions,
+            subscriptions:Array.isArray(parsed.subscriptions) ? parsed.subscriptions : defaults.subscriptions,
+            approvals:Array.isArray(parsed.approvals) ? parsed.approvals : defaults.approvals,
+            requests:Array.isArray(parsed.requests) ? parsed.requests : defaults.requests,
+            rewards:Number.isFinite(parsed.rewards) ? parsed.rewards : defaults.rewards,
+            lastTransfer:parsed.lastTransfer || defaults.lastTransfer
+          };
+        } catch (error) {
+          console.error("Could not read saved MTN Pulse demo state.", error);
+          return baseState();
+        }
+      }
+
+      function saveState() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+          return true;
+        } catch (error) {
+          console.error("Could not save MTN Pulse demo state.", error);
+          toast("Changes could not be saved on this device.");
+          return false;
+        }
+      }
+
+      function activeAccount() {
+        if (!state.accounts[state.selectedAccount]) state.selectedAccount = 0;
+        return state.accounts[state.selectedAccount];
+      }
+
+      function money(value) {
+        return `GH₵ ${Number(value).toLocaleString("en-GH",{minimumFractionDigits:2,maximumFractionDigits:2})}`;
+      }
+
+      function transactionAmount(transaction) {
+        if (transaction.kind === "reward") return "Reward";
+        return `${transaction.amount < 0 ? "−" : "+"}${money(Math.abs(transaction.amount)).replace("GH₵ ","")}`;
+      }
+
+      function escapeHTML(value) {
+        return String(value).replace(/[&<>"']/g, char => ({
+          "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
+        })[char]);
+      }
+
+      function toast(message) {
+        toastElement.textContent = message;
+        toastElement.classList.add("show");
+        window.clearTimeout(toastTimer);
+        toastTimer = window.setTimeout(() => toastElement.classList.remove("show"), 2500);
+      }
+
+      function updateHome() {
+        const account = activeAccount();
+        document.getElementById("airtimeValue").textContent = `GHS ${account.airtime.toFixed(2)}`;
+        document.getElementById("dataValue").textContent = `${account.data.toFixed(2)} GB`;
+        document.getElementById("voiceValue").textContent = `${account.voice.toFixed(2)} MIN`;
+        document.getElementById("smsValue").textContent = String(account.sms);
+        document.getElementById("asofLabel").textContent = `Showing sample balances · Updated ${new Intl.DateTimeFormat("en-GH",{hour:"numeric",minute:"2-digit"}).format(new Date())}`;
+        const showWallet=walletVisibilityTouched ? walletVisible : !state.settings.maskWallet;
+        document.getElementById("masked").textContent = showWallet ? account.momo.toLocaleString("en-GH",{minimumFractionDigits:2,maximumFractionDigits:2}) : "******";
+        document.getElementById("eye").setAttribute("aria-pressed",String(showWallet));
+        document.getElementById("eye").setAttribute("aria-label",showWallet ? "Hide MoMo balance" : "Show MoMo balance");
+        document.getElementById("lowBalanceNotice").hidden = !(state.settings.lowBalanceAlerts && account.momo < 50);
+        const recent = state.transactions.slice(0,2);
+        document.getElementById("recentActivity").innerHTML = recent.length
+          ? recent.map(transaction => `<button class="list-button" data-action="activity"><span class="list-icon">${transaction.kind === "incoming" ? "↓" : "↗"}</span><span class="list-copy"><strong>${escapeHTML(transaction.title)}</strong><small>${escapeHTML(transaction.time)} · ${escapeHTML(transaction.detail)}</small></span><span class="list-arrow">${transactionAmount(transaction)}</span></button>`).join("")
+          : '<div class="empty"><strong>No activity yet</strong>Your demo activity will appear here.</div>';
+        const selected = document.querySelector('.nav-item[data-screen="home"]');
+        if (selected) selected.setAttribute("aria-current",currentRoute === "home" ? "page" : "false");
+      }
+
+      function headerFor(route) {
+        const account = activeAccount();
+        const statusBar=document.querySelector(".status");
+        statusBar.hidden=route==="send-success";
+        statusBar.style.height=route==="more"?"106px":"";
+        if (route==="more") {
+          header.innerHTML='<div class="logo-oval" aria-label="MTN">MTN</div>';
+          return;
+        }
+        if (route === "home") {
+          header.innerHTML = `<div class="logo-oval" aria-label="MTN">MTN</div><button class="header-title header-profile" data-action="profile" aria-label="Open profile and account settings">Yo! <strong>${escapeHTML(account.name.toUpperCase())}</strong></button>`;
+          return;
+        }
+        const titles = { momo:"MoMo",send:"Send MoMo","send-review":"Review and pay","send-success":"Transfer Complete",shop:"Shop",more:"More",balances:"Balances",services:"All services",airtime:"Airtime top-up",momopay:"MoMo Pay",xtratime:"XtraTime",callertunez:"Caller tunes",just4u:"Just4U",broadband:"Broadband",travel:"Travel eSIM",rewards:"Pulse rewards",cashout:"Cashout",approvals:"Approvals",statement:"Statement",contact:"Contact us",games:"Fun & Games",upgrade:"4G readiness",mashup:"Custom Mashup",notifications:"Notifications",profile:"Profile & accounts",activity:"Activity",settings:"Settings",subscriptions:"Manage subscriptions",fraud:"MoMo fraud safety" };
+        const title = titles[route] || route.replace(/([a-z])([A-Z])/g,"$1 $2").replace(/^./,letter=>letter.toUpperCase());
+        header.innerHTML = `<button class="back" data-action="go-back" aria-label="Go back">←</button><div class="header-title"><strong>${escapeHTML(title)}</strong></div>`;
+      }
+
+      function routeGroup(route) {
+        if (route === "shop" || route === "just4u" || route === "mashup" || route === "airtime") return "shop";
+        if (route === "momo" || route === "send" || route === "send-review" || route === "send-success" || route === "statement" || route === "cashout" || route === "approvals" || route === "momopay" || route === "banks") return "momo";
+        if (route === "home") return "home";
+        return "more";
+      }
+
+      function navigate(route, replace = false) {
+        showScreen(route,replace);
+      }
+
+      function goBack() {
+        if (routeStack.length > 1) {
+          window.history.back();
+        } else {
+          showScreen("home");
+        }
+      }
+
+      function openModal(title, html) {
+        modalReturnFocus = document.activeElement;
+        document.getElementById("modalTitle").textContent = title;
+        modalContent.innerHTML = html;
+        modalBackdrop.hidden = false;
+        const focusTarget = modalContent.querySelector("input,button,select,textarea") || modalBackdrop.querySelector(".modal-close");
+        focusTarget.focus();
+      }
+
+      function closeModal() {
+        if (modalBackdrop.hidden) return;
+        modalBackdrop.hidden = true;
+        modalContent.innerHTML = "";
+        if (modalReturnFocus && typeof modalReturnFocus.focus === "function") modalReturnFocus.focus();
+      }
+
+      function page(title, subtitle, content) {
+        document.getElementById("dynamicScreen").innerHTML = `<div class="screen-content"><div class="page-top"><div><h1 class="page-title">${escapeHTML(title)}</h1><p class="page-subtitle">${escapeHTML(subtitle)}</p></div><span class="pill">DEMO · LOCAL ONLY</span></div>${content}</div>`;
+      }
+
+      function renderShop(filter = "all") {
+        const products = CATALOG.filter(product => filter === "all" || product.category === filter || (filter === "airtime" && product.category === "airtime"));
+        const cards = products.map(product => `<article class="product-card" data-product-card data-category="${product.category}" data-search="${escapeHTML(`${product.name} ${product.description} ${product.category}`.toLowerCase())}"><div class="row"><div><h3>${escapeHTML(product.name)}</h3><p>${escapeHTML(product.description)}</p></div><span class="pill">${escapeHTML(product.category)}</span></div><div class="product-meta"><span class="product-price">${money(product.price)}</span><button class="primary-action" data-action="buy-bundle" data-product="${product.id}">Choose</button></div></article>`).join("");
+        const activeFilter = filter === "just4u" ? "just4u" : filter === "airtime" ? "all" : filter;
+        const filters = filter === "airtime" ? "" : `<div class="filters" role="tablist" aria-label="Filter bundles">${FILTERS.map(([id,label])=>`<button class="filter-chip ${activeFilter===id?"active":""}" role="tab" aria-selected="${activeFilter===id}" data-filter="${id}">${label}</button>`).join("")}</div>`;
+        page(filter === "just4u" ? "Just4U" : filter === "airtime" ? "Airtime top-up" : "Shop bundles",
+          "Choose an offer to review. Purchases are simulated and saved only in this browser.",
+          `${filter === "airtime" ? "" : `<div class="search-wrap"><input type="search" id="shopSearch" placeholder="Search bundles" aria-label="Search bundles"></div>${filters}`}<div id="productList">${cards || '<div class="empty"><strong>No offers found</strong>Try another category.</div>'}</div><div class="empty" id="noProducts" hidden><strong>No matching bundles</strong>Try another search or category.</div><p class="hint">All listed offers are sample demo content. No MTN account or payment provider is contacted.</p>`);
+        if (filter === "just4u") applyProductFilter("just4u");
+        if (filter === "airtime") {
+          const list = document.getElementById("productList");
+          list.innerHTML = `<form id="airtimeForm" class="panel"><h3>Top up your demo airtime</h3><label class="form-label" for="topupAmount">Amount (GH₵)</label><input class="form-control" id="topupAmount" type="number" min="1" max="500" step="1" required placeholder="e.g. 10"><button class="primary-action full" type="submit">Review demo top-up</button><p class="hint">This changes only the balances displayed in this browser.</p></form>`;
+        }
+      }
+
+      function applyProductFilter(category) {
+        const query=(document.getElementById("shopSearch")?.value || "").trim().toLowerCase();
+        document.querySelectorAll("[data-filter]").forEach(chip=>{
+          const selected=chip.dataset.filter===category;
+          chip.classList.toggle("active",selected);
+          chip.setAttribute("aria-selected",String(selected));
+        });
+        filterProductList(category,query);
+      }
+
+      function filterProductList(category,query) {
+        document.querySelectorAll("[data-product-card]").forEach(card=>card.hidden=(category!=="all" && card.dataset.category!==category) || !card.dataset.search.includes(query));
+        updateNoProducts();
+      }
+
+      function updateNoProducts() {
+        const empty=document.getElementById("noProducts");
+        if (empty) empty.hidden=[...document.querySelectorAll("[data-product-card]")].some(card=>!card.hidden);
+      }
+
+      function profileNumber(number) {
+        const digits=String(number).replace(/\D/g,"");
+        if (digits.length===10 && digits.startsWith("0")) return `+233 ${digits.slice(1,3)} ${digits.slice(3,6)} ${digits.slice(6)}`;
+        if (digits.length===12 && digits.startsWith("233")) return `+233 ${digits.slice(3,5)} ${digits.slice(5,8)} ${digits.slice(8)}`;
+        return String(number);
+      }
+
+      function renderMore() {
+        const name=escapeHTML(activeAccount().name.toUpperCase());
+        const number=escapeHTML(profileNumber(activeAccount().number));
+        document.getElementById("dynamicScreen").innerHTML=`
+          <div class="more-screen-content">
+            <section class="more-profile-hero">
+              <button class="profile-avatar" data-action="profile" aria-label="Open profile and accounts">
+                <svg viewBox="0 0 80 80" aria-hidden="true"><circle cx="40" cy="27" r="13" fill="white"/><path d="M15 67c2-15 12-23 25-23s23 8 25 23c-7 7-16 10-25 10S22 74 15 67Z" fill="white"/></svg>
+                <span class="avatar-plus">+</span>
+              </button>
+              <h1 class="more-profile-name">${name}</h1>
+              <p class="more-profile-number">${number}</p>
+              <button class="more-account-button" data-action="profile">◎ &nbsp; MY ACCOUNT &nbsp; ›</button>
+            </section>
+            <div class="more-sections">
+              <section class="more-section">
+                <h2>MyMTN</h2>
+                <div class="more-grid two-col">
+                  <button class="more-tile" data-action="contact"><span class="more-icon">☆</span><span>Send<br>Feedback</span></button>
+                  <button class="more-tile" data-action="subscriptions"><span class="more-icon">♡</span><span>Manage<br>subscriptions</span></button>
+                </div>
+              </section>
+              <section class="more-section">
+                <h2>Get More From MTN</h2>
+                <div class="more-grid three-col">
+                  <button class="more-tile" data-action="services"><span class="more-icon">▦</span><span>Discover<br>Apps</span></button>
+                  <button class="more-tile" data-action="broadband"><span class="more-icon">♧</span><span>Request<br>Broadband</span></button>
+                  <button class="more-tile" data-action="travel"><span class="more-icon">▧</span><span>Get<br>E-sim</span></button>
+                </div>
+              </section>
+              <section class="more-section">
+                <h2>Help and Support</h2>
+                <div class="more-grid">
+                  <button class="more-tile" data-action="contact"><span class="more-icon">▣</span><span>Contact<br>Us</span></button>
+                  <a class="more-tile" href="https://www.google.com/maps/search/MTN+store+Ghana/" target="_blank" rel="noopener noreferrer"><span class="more-icon">⌖</span><span>Find a<br>Store</span></a>
+                  <button class="more-tile" data-action="fraud"><span class="more-icon">△</span><span>MoMo<br>Fraud</span></button>
+                  <button class="more-tile" data-action="contact"><span class="more-icon">♧</span><span>Complaints</span></button>
+                </div>
+              </section>
+              <section class="more-section more-tools">
+                <h2>More services &amp; settings</h2>
+                <div class="more-grid">
+                  <button class="more-tile" data-action="notifications"><span class="more-icon">♧</span><span>Notifications</span></button>
+                  <button class="more-tile" data-action="activity"><span class="more-icon">↗</span><span>Activity</span></button>
+                  <button class="more-tile" data-action="settings"><span class="more-icon">⚙</span><span>Settings</span></button>
+                  <button class="more-tile" data-action="banks"><span class="more-icon">♢</span><span>Bank Services</span></button>
+                  <button class="more-tile" data-action="xtratime"><span class="more-icon">＋</span><span>XtraTime</span></button>
+                  <button class="more-tile" data-action="callertunez"><span class="more-icon">♫</span><span>Caller tunes</span></button>
+                  <button class="more-tile" data-action="rewards"><span class="more-icon">★</span><span>Pulse rewards</span></button>
+                  <button class="more-tile" data-action="games"><span class="more-icon">✦</span><span>Fun &amp; Games</span></button>
+                </div>
+              </section>
+              <p class="hint">MTN Pulse Demo · All transactions and service actions are simulated locally.</p>
+            </div>
+          </div>`;
+      }
+
+      function renderSubscriptions() {
+        const active=state.subscriptions.filter(subscription=>subscription.status==="active");
+        const cards=active.map(subscription=>`
+          <div class="product-card"><div class="row"><div><h3>${escapeHTML(subscription.title)}</h3><p>${escapeHTML(subscription.detail)}</p></div><strong>${money(subscription.amount)}</strong></div>
+            <div class="product-meta"><span class="pill">ACTIVE · DEMO</span><button class="secondary-action" data-action="cancel-subscription" data-subscription="${escapeHTML(subscription.id)}">Cancel</button></div>
+          </div>`).join("");
+        page("Manage subscriptions","Review bundle purchases saved in this browser.",`
+          <div class="panel"><h3>Sample subscriptions</h3><p>These are demo-only purchases. Cancelling changes only their local status; no provider is contacted and no refund is issued.</p></div>
+          ${cards || '<div class="empty"><strong>No active subscriptions</strong>Sample bundles you purchase will appear here.</div>'}
+          <button class="primary-action full" data-action="shop">Browse sample bundles</button>`);
+      }
+
+      function renderTransferReview() {
+        if (!pendingTransfer) {
+          page("Review and pay","No pending transfer is available.",'<button class="primary-action full" data-action="send">Start a new demo transfer</button>');
+          return;
+        }
+        const balance=activeAccount().momo;
+        const remaining=+(balance-pendingTransfer.amount).toFixed(2);
+        document.getElementById("dynamicScreen").innerHTML=`
+          <div class="transfer-review-screen">
+            <section class="transfer-review-intro">
+              <h1>Confirm Send Money details</h1>
+              <p>Sending money to <strong>${escapeHTML(pendingTransfer.recipient)}</strong> (${escapeHTML(pendingTransfer.number)})</p>
+            </section>
+            <section class="transfer-details">
+              <h2>Transfer details</h2>
+              <div class="transfer-detail-row"><span>Recipient</span><strong>${escapeHTML(pendingTransfer.recipient)}</strong></div>
+              <div class="transfer-detail-row"><span>Network</span><strong>${escapeHTML(pendingTransfer.network)}</strong></div>
+              <div class="transfer-detail-row"><span>Reference</span><strong>${escapeHTML(pendingTransfer.reference)}</strong></div>
+              <h2>Amount &amp; Fees</h2>
+              <div class="transfer-detail-row"><span>Amount</span><strong>${money(pendingTransfer.amount)}</strong></div>
+              <div class="transfer-detail-row"><span>Charges</span><strong>${money(0)}</strong></div>
+              <div class="transfer-detail-row"><span>Tax</span><strong>${money(0)}</strong></div>
+              <div class="transfer-detail-row total"><span>Total</span><strong>${money(pendingTransfer.amount)}</strong></div>
+              <div class="transfer-balance">
+                <div class="balance-line"><span>MoMo Balance</span><strong>${money(balance)}</strong></div>
+                <p>You will have ${money(remaining)} left if you complete this payment.</p>
+              </div>
+              
+            </section>
+            <div class="transfer-actions"><button class="transfer-close" data-action="cancel-transfer">CLOSE</button><button class="transfer-pay" data-action="pay-transfer">PAY</button></div>
+          </div>`;
+      }
+
+      function renderTransferSuccess() {
+        const result=transferResult || state.lastTransfer;
+        if (!result) {
+          page("Transfer complete","Your sample wallet balance and activity are available in MoMo.",'<button class="primary-action full" data-action="finish-transfer">Done</button>');
+          return;
+        }
+        document.getElementById("dynamicScreen").innerHTML=`
+          <div class="transfer-success-content">
+            <div class="success-illustration" role="img" aria-label="Celebration illustration">
+              <svg viewBox="0 0 280 220" aria-hidden="true">
+                <ellipse cx="50" cy="46" rx="8" ry="23" fill="#087b91" transform="rotate(-32 50 46)"/>
+                <ellipse cx="232" cy="47" rx="8" ry="23" fill="#512b66" transform="rotate(35 232 47)"/>
+                <ellipse cx="28" cy="92" rx="9" ry="20" fill="#138246" transform="rotate(80 28 92)"/>
+                <ellipse cx="253" cy="89" rx="9" ry="20" fill="#df3970" transform="rotate(-72 253 89)"/>
+                <circle cx="140" cy="17" r="8" fill="#087b91"/><path d="M140 25v19" stroke="#087b91" stroke-width="7" stroke-linecap="round"/>
+                <path d="M43 94c0-43 42-72 97-72s97 29 97 72-42 75-97 75c-14 0-28-2-39-6l-33 25 4-37C54 136 43 116 43 94Z" fill="#ffc900"/>
+                <path d="M85 97c8-16 25-16 33 0" fill="none" stroke="#087b91" stroke-width="7" stroke-linecap="round"/>
+                <path d="M162 97c8-16 25-16 33 0" fill="none" stroke="#087b91" stroke-width="7" stroke-linecap="round"/>
+                <path d="M126 105c8 2 20 2 28 0-1 11-7 17-14 17s-13-6-14-17Z" fill="#087b91"/>
+                <path d="M74 173l-8 13m143-13 8 13" stroke="#df3970" stroke-width="8" stroke-linecap="round"/>
+                <path d="M106 185v15m70-15v15" stroke="#138246" stroke-width="7" stroke-linecap="round"/>
+              </svg>
+            </div>
+            <h1>Transfer Complete</h1>
+            <p>You have transferred <strong>${money(result.amount)}</strong> to <strong>${escapeHTML(result.recipient)}</strong>'s ${escapeHTML(result.network)} wallet.</p>
+            <p class="success-balance">MoMo balance: ${money(result.balance)}</p>
+            
+            <div class="transfer-done-wrap"><button class="transfer-done" data-action="finish-transfer">DONE</button></div>
+          </div>`;
+      }
+
+      function renderRoute(route) {
+        if (route === "more") return renderMore();
+        if (route === "send-review") return renderTransferReview();
+        if (route === "send-success") return renderTransferSuccess();
+        if (route === "subscriptions") return renderSubscriptions();
+        if (route === "fraud") return page("MoMo fraud safety","Simple reminders for keeping a wallet secure.",`
+          <div class="panel"><h3>Protect your PIN</h3><p>Never share your MoMo PIN or one-time codes. MTN Pulse Demo will never ask for them.</p><p>Check the recipient and amount carefully before confirming a transfer.</p><p>This local prototype cannot detect, report, or investigate fraud.</p><button class="primary-action full" data-action="contact">Open the demo contact form</button></div>`);
+        if (route === "balances") {
+          const account=activeAccount();
+          return page("Balances","Current values for this sample account.",`
+            <div class="panel"><div class="row"><h3>Airtime</h3><strong>${money(account.airtime)}</strong></div><p>Sample prepaid airtime balance.</p><button class="secondary-action" data-action="airtime">Top up airtime</button></div>
+            <div class="panel"><div class="row"><h3>Data</h3><strong>${account.data.toFixed(2)} GB</strong></div><p>Sample data balance. This number changes after a demo purchase.</p><button class="secondary-action" data-action="shop">Browse data bundles</button></div>
+            <div class="panel"><div class="row"><h3>Voice</h3><strong>${account.voice.toFixed(2)} min</strong></div><p>Sample remaining voice minutes.</p></div>
+            <div class="panel"><div class="row"><h3>SMS</h3><strong>${account.sms} messages</strong></div><p>Sample remaining SMS balance.</p></div>
+            <div class="panel"><div class="row"><h3>MoMo wallet</h3><strong>${money(account.momo)}</strong></div><p>Wallet value is a local simulation.</p><button class="secondary-action" data-action="momo">Open wallet</button></div>`);
+        }
+        if (route === "upgrade") return page("4G readiness","Use this checklist to check your device settings. We cannot query network coverage or device eligibility from this demo.",`
+          <div class="panel"><h3>Quick checklist</h3><p>1. Confirm your phone supports LTE/4G.</p><p>2. Use a compatible SIM and enable 4G/LTE in mobile network settings.</p><p>3. Check coverage with your service provider before relying on 4G.</p><button class="secondary-action full" data-action="contact">Save a support question</button></div>
+          <p class="hint">This checklist is informational only; no SIM, device, or network is checked.</p>`);
+        if (route === "services") return page("All services","Explore the available local demo flows.",`
+          ${serviceButton("Shop bundles","Browse data and voice offers","↕","shop")}
+          ${serviceButton("Just4U","Sample personalized offers","♙","just4u")}
+          ${serviceButton("Build a Mashup","Choose a custom demo mix","▱","mashup")}
+          ${serviceButton("MoMo wallet","Wallet and payment simulations","◓","momo")}
+          ${serviceButton("Airtime top-up","Top up sample airtime from the demo wallet","＋","airtime")}
+          ${serviceButton("XtraTime","Review a simulated sample advance","＋","xtratime")}
+          ${serviceButton("Caller tunes","Choose a locally saved sample label","♫","callertunez")}
+          ${serviceButton("Contact support","Save a local demo request","✉","contact")}
+          ${serviceButton("Broadband","Record a local fibre enquiry","⌁","broadband")}
+          ${serviceButton("Travel eSIM","Browse sample roaming packs","✈","travel")}
+          ${serviceButton("Rewards","Manage sample Pulse points","★","rewards")}
+          ${serviceButton("Fun & games","Play a local number game","✦","games")}`);
+        if (route === "activity" || route === "statement") return renderActivity(route === "statement");
+        if (route === "profile") return renderProfile();
+        if (route === "settings") return renderSettings();
+        if (route === "notifications") return renderNotifications();
+        if (route === "mashup") return renderMashup();
+        if (route === "contact") return page("Contact us","Save a message as a local demo request.",`
+          <form id="contactForm" class="panel"><label class="form-label" for="contactName">Your name</label><input class="form-control" id="contactName" maxlength="50" required value="${escapeHTML(activeAccount().name)}"><label class="form-label" for="contactMessage">How can we help?</label><textarea class="form-control" id="contactMessage" maxlength="500" required placeholder="Write your message"></textarea><p class="hint">This demo stores your request in this browser. It does not send it to MTN support.</p><button class="primary-action full" type="submit">Save demo request</button></form>${requestHistory("Support request")}`);
+        if (route === "broadband") return page("Fibre & TurboNet","Check the service enquiry options for your area.",`
+          <div class="panel"><h3>Home broadband</h3><p>Submit a local enquiry about fibre or TurboNet. This demo cannot check actual coverage or place an order.</p><form id="broadbandForm"><label class="form-label" for="area">Area or town</label><input class="form-control" id="area" maxlength="80" required placeholder="e.g. Accra"><label class="form-label" for="broadbandType">Service of interest</label><select class="form-control" id="broadbandType"><option>Fibre broadband</option><option>TurboNet</option></select><button class="primary-action full" type="submit">Save local enquiry</button></form></div>${requestHistory("Broadband enquiry")}
+          <div class="panel"><h3>Top-up &amp; expiry</h3><p>No active broadband subscription is linked to this demo account.</p></div>`);
+        if (route === "travel") return page("Travel eSIM & roaming","Sample regional packs for exploring the flow.",`
+          ${productCard("West Africa · 1GB · 7 days","Sample eSIM data pack",35,"travel-west")}
+          ${productCard("Global · 3GB · 15 days","Sample roaming data pack",90,"travel-global")}
+          <p class="hint">No eSIM profile is generated or installed. Sample packs are not provider offers.</p>`);
+        if (route === "rewards") return page("Pulse rewards",`${state.rewards.toLocaleString()} sample points · stored in this browser.`,`
+          <div class="panel"><div class="row"><h3>Available points</h3><strong>${state.rewards.toLocaleString()}</strong></div><p>Redeem a sample reward to see a local confirmation. No real reward or benefit is issued.</p></div>
+          ${productCard("Data treat · 250 points","Demo reward · adds 0.5GB to the sample balance",250,"reward-data")}
+          ${productCard("Airtime treat · 500 points","Demo reward · adds GH₵ 5.00 to sample airtime",500,"reward-airtime")}`);
+        if (route === "games") return page("Fun & Games","Play a small number game. No purchases or real prizes.",`
+          <div class="panel"><h3>Lucky number</h3><p>Pick a number from 1 to 9. The result is random and has no prize value.</p><label class="form-label" for="gameNumber">Your number</label><select class="form-control" id="gameNumber">${Array.from({length:9},(_,index)=>`<option value="${index+1}">${index+1}</option>`).join("")}</select><button class="primary-action full" data-action="play-game">Draw a number</button><p id="gameResult" aria-live="polite">Plays saved locally: ${state.gamePlays}</p></div>`);
+        if (route === "callertunez") return page("Caller tunes","Choose a sample sound label for this local demo.",`
+          <div class="caller-tune-feature"><svg viewBox="0 0 120 64" aria-hidden="true"><ellipse cx="46" cy="32" rx="42" ry="24" fill="#ffc900" stroke="#232323" stroke-width="3"/><text x="46" y="39" text-anchor="middle" font-size="21" font-weight="900" fill="#232323">MTN</text><path d="M91 18v27m0-27 17-5v25" fill="none" stroke="#245d65" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><circle cx="86" cy="48" r="6" fill="#df3970"/><circle cx="103" cy="44" r="6" fill="#df3970"/></svg><div><strong>MTN CallerTunez</strong><p>Pick a tune label for your local demo account.</p></div></div>
+          ${["Morning light","Golden hour","Weekend rhythm"].map(tune=>`<div class="product-card"><div class="row"><div><h3>${tune}</h3><p>Demo preview label · no audio or network activation.</p></div><button class="secondary-action" data-action="set-tune" data-tune="${tune}">${state.callerTune===tune?"Selected":"Select"}</button></div></div>`).join("")}`);
+        if (route === "xtratime") return page("XtraTime","Review a sample airtime advance flow.",`
+          <div class="panel"><h3>Demo advance</h3><p>Add GH₵ 5.00 of sample airtime and record the matching sample advance. This is not a loan or provider service.</p><button class="primary-action full" data-action="xtra-advance">Add GH₵ 5 demo airtime</button></div>`);
+        if (route === "cashout") return page("Cashout","Simulate a cash-out from your local demo wallet.",`
+          <form id="cashoutForm" class="panel"><label class="form-label" for="cashoutAmount">Amount (GH₵)</label><input class="form-control" id="cashoutAmount" type="number" min="1" step="0.01" max="${activeAccount().momo}" required placeholder="e.g. 20"><label class="form-label" for="cashoutReference">Reference (optional)</label><input class="form-control" id="cashoutReference" maxlength="40" placeholder="Cash withdrawal"><button class="primary-action full" type="submit">Review demo cashout</button><p class="hint">No cash or real wallet is accessed.</p></form>`);
+        if (route === "approvals") return renderApprovals();
+        if (route === "momopay") return page("MoMo Pay","Record a sample merchant payment locally.",`
+          <form id="payForm" class="panel"><label class="form-label" for="merchant">Merchant or reference</label><input class="form-control" id="merchant" maxlength="60" required placeholder="Sample merchant"><label class="form-label" for="payAmount">Amount (GH₵)</label><input class="form-control" id="payAmount" type="number" min="0.01" step="0.01" max="${activeAccount().momo}" required placeholder="e.g. 12"><button class="primary-action full" type="submit">Review demo payment</button><p class="hint">This will only update your sample wallet balance.</p></form>`);
+        if (route === "banks") return page("Bank services","Manage a sample payment method without connecting a bank.",`
+          <div class="panel"><h3>Saved demo method</h3><p>${state.paymentMethod ? escapeHTML(state.paymentMethod) : "No demo method saved."}</p><button class="primary-action full" data-action="toggle-payment-method">${state.paymentMethod ? "Remove demo method" : "Add sample payment method"}</button><p class="hint">No bank credentials, account details, or external connection are requested.</p></div>`);
+        return page("Not found","This demo section could not be found.",`<button class="primary-action" data-action="go-back">Go back</button>`);
+      }
+
+      function requestHistory(title) {
+        const requests=state.requests.filter(request=>request.title===title);
+        if (!requests.length) return "";
+        return `<div class="panel"><h3>Saved on this device</h3>${requests.map(request=>`<p><strong>${escapeHTML(request.title)}</strong> · ${escapeHTML(request.detail)}</p>`).join("")}</div>`;
+      }
+
+      function serviceButton(title, description, icon, action) {
+        return `<button class="list-button" data-action="${action}"><span class="list-icon">${icon}</span><span class="list-copy"><strong>${escapeHTML(title)}</strong><small>${escapeHTML(description)}</small></span><span class="list-arrow">›</span></button>`;
+      }
+
+      function productCard(title, description, price, product) {
+        return `<article class="product-card"><div class="row"><div><h3>${escapeHTML(title)}</h3><p>${escapeHTML(description)}</p></div><button class="primary-action" data-action="buy-bundle" data-product="${product}" data-price="${price}">${product.startsWith("reward-") ? "Redeem" : "Select"}</button></div><div class="product-meta"><span class="product-price">${product.startsWith("reward-") ? `${price} points` : money(price)}</span><span class="pill">Demo</span></div></article>`;
+      }
+
+      function renderActivity(statement = false) {
+        const rows=state.transactions.map(transaction=>`<div class="list-button"><span class="list-icon">${transaction.kind==="incoming"?"↓":transaction.kind==="sample"?"◷":"↗"}</span><span class="list-copy"><strong>${escapeHTML(transaction.title)}</strong><small>${escapeHTML(transaction.time)} · ${escapeHTML(transaction.detail)} · ${transaction.kind==="sample"?"Sample":"Demo"}</small></span><span class="list-arrow">${transactionAmount(transaction)}</span></div>`).join("");
+        page(statement ? "Statement" : "Activity", "A local ledger of sample actions. Nothing here is a real transaction.", rows || '<div class="empty"><strong>No activity yet</strong>Complete a demo action to add an entry.</div>');
+      }
+
+      function renderProfile() {
+        const accounts=state.accounts.map((account,index)=>`<button class="list-button" data-account="${index}"><span class="list-icon">◉</span><span class="list-copy"><strong>${escapeHTML(account.number)}</strong><small>${escapeHTML(account.name)} · ${escapeHTML(account.type)}</small></span><span class="list-arrow">${index===state.selectedAccount?"✓":"›"}</span></button>`).join("");
+        page("Profile & accounts","Choose which sample account to show on the dashboard.",`
+          <div class="panel"><h3>Demo accounts</h3><p>Balances are independent and saved locally on this browser.</p>${accounts}<button class="secondary-action full" data-action="add-account">Add sample account</button></div>
+          <button class="list-button" data-action="settings"><span class="list-icon">⚙</span><span class="list-copy"><strong>Preferences</strong><small>Notifications and display settings</small></span><span class="list-arrow">›</span></button>`);
+      }
+
+      function renderSettings() {
+        const options=[
+          ["lowBalanceAlerts","Low balance reminders","Show a reminder when a sample wallet is low."],
+          ["maskWallet","Mask wallet balance","Hide the MoMo value until you reveal it."],
+          ["reduceMotion","Reduce motion","Use minimal screen transitions."]
+        ];
+        page("Settings","Preferences are saved on this device.",`
+          <div class="panel">${options.map(([key,label,detail])=>`<label class="check-row"><span><strong>${label}</strong><small class="hint" style="display:block">${detail}</small></span><input class="switch" type="checkbox" data-setting="${key}" ${state.settings[key]?"checked":""} aria-label="${label}"></label>`).join("")}</div>
+          <div class="panel"><h3>Privacy &amp; demo data</h3><p>Your sample activity is stored in local browser storage and never sent to a service.</p><button class="secondary-action full" data-action="clear-demo">Clear local demo data</button></div>`);
+      }
+
+      function renderNotifications() {
+        page("Notifications","Sample notices for this demo account.",`
+          <div class="panel"><span class="pill">ACCOUNT · DEMO</span><h3 style="margin-top:12px">Welcome to MTN Pulse Demo</h3><p>Explore sample bundles and wallet actions. No real account is connected.</p><small class="hint">Today · Stored in this browser</small></div>
+          <button class="secondary-action full" data-action="mark-read">${state.notificationsRead?"All caught up":"Mark notices as read"}</button>`);
+      }
+
+      function renderApprovals() {
+        const pending=state.approvals.filter(item=>item.status==="pending");
+        const cards=pending.map(item=>`<div class="product-card"><h3>${escapeHTML(item.title)}</h3><p>${escapeHTML(item.detail)}</p><div class="product-meta"><strong>${money(item.amount)}</strong><div><button class="secondary-action" data-approval="${item.id}" data-result="declined">Decline</button> <button class="primary-action" data-approval="${item.id}" data-result="approved">Approve demo</button></div></div></div>`).join("");
+        page("Approvals","Review sample payment requests without sending money.",cards || '<div class="empty"><strong>No pending approvals</strong>There are no sample requests waiting for review.</div>');
+      }
+
+      function renderMashup() {
+        page("Build a Mashup","Choose a sample data and voice mix. The estimate is calculated on this device.",`
+          <form id="mashupForm" class="panel"><label class="form-label" for="mashupData">Data (GB)</label><input class="form-control" id="mashupData" type="number" min="0.5" max="10" step="0.5" value="2"><label class="form-label" for="mashupVoice">Voice minutes</label><input class="form-control" id="mashupVoice" type="number" min="0" max="500" step="25" value="50"><label class="form-label" for="mashupSocial">Social add-on</label><select class="form-control" id="mashupSocial"><option value="0">No add-on</option><option value="2">Social starter · GH₵ 2</option><option value="5">Social plus · GH₵ 5</option></select><div class="product-meta"><span>Estimated demo cost</span><strong id="mashupCost">${money(+(2*3+50*.04).toFixed(2))}</strong></div><button class="primary-action full" type="submit">Review Mashup</button><p class="hint">This is a locally calculated sample bundle, not a provider quote.</p></form>`);
+      }
+
+      function addTransaction(title, detail, amount, kind = "purchase") {
+        state.transactions.unshift({id:`demo-${Date.now()}-${Math.random().toString(36).slice(2,7)}`,title,detail,amount,time:new Intl.DateTimeFormat("en",{dateStyle:"medium",timeStyle:"short"}).format(new Date()),kind});
+        state.transactions=state.transactions.slice(0,100);
+      }
+
+      function reviewSpend(title, amount, detail, onConfirm) {
+        const parsed=Number(amount);
+        if (!Number.isFinite(parsed) || parsed <= 0) {
+          toast("Enter an amount greater than zero.");
+          return;
+        }
+        if (parsed > activeAccount().momo) {
+          toast("That amount is above the available demo wallet balance.");
+          return;
+        }
+        openModal("Review demo transaction",`
+          <div class="panel"><div class="row"><span>${escapeHTML(title)}</span><strong>${money(parsed)}</strong></div><p>${escapeHTML(detail)}</p></div>
+          <p class="modal-copy">SIMULATION ONLY · Confirming updates your local demo balance. No money is sent and no service provider is contacted.</p>
+          <button class="primary-action full" data-action="confirm-spend" data-title="${escapeHTML(title)}" data-detail="${escapeHTML(detail)}" data-amount="${parsed}" data-kind="${escapeHTML(onConfirm || "purchase")}">Confirm demo action</button>
+          <button class="secondary-action full" data-action="close-modal">Cancel</button>`);
+      }
+
+      function completeSpend(title, detail, amount, kind) {
+        const account=activeAccount();
+        if (amount > account.momo) {
+          closeModal();
+          toast("The demo wallet balance changed. Please review the amount again.");
+          return;
+        }
+        account.momo=+(account.momo-amount).toFixed(2);
+        addTransaction(title,detail,-amount,kind);
+        const persisted=saveState();
+        updateHome();
+        closeModal();
+        if (persisted) toast("Demo action recorded. No real payment was made.");
+      }
+
+      function chooseProduct(productId, priceOverride) {
+        if (productId === "reward-data" || productId === "reward-airtime") {
+          const points=Number(priceOverride);
+          if (state.rewards < points) return toast("Not enough sample points for that reward.");
+          const label=productId==="reward-data" ? "Demo data reward" : "Demo airtime reward";
+          openModal("Redeem sample reward",`<div class="panel"><h3>${label}</h3><p>Use ${points} sample points. No real reward is issued.</p></div><button class="primary-action full" data-action="confirm-reward" data-product="${productId}" data-points="${points}">Confirm demo redemption</button><button class="secondary-action full" data-action="close-modal">Cancel</button>`);
+          return;
+        }
+        if (productId.startsWith("travel-")) {
+          const price=Number(priceOverride);
+          return reviewSpend(productId==="travel-west"?"West Africa eSIM pack":"Global roaming pack",price,"Sample eSIM purchase. No eSIM is installed or activated.","travel");
+        }
+        const product=CATALOG.find(entry=>entry.id===productId);
+        if (!product) return toast("That sample offer could not be found.");
+        openModal("Review bundle",`
+          <div class="panel"><div class="row"><h3>${escapeHTML(product.name)}</h3><strong>${money(product.price)}</strong></div><p>${escapeHTML(product.description)}</p><p>Pay with your local demo wallet. Balance: ${money(activeAccount().momo)}</p></div>
+          <p class="modal-copy">This purchase changes only the sample balances shown in this browser.</p>
+          <button class="primary-action full" data-action="confirm-bundle" data-product="${product.id}">Confirm demo purchase</button>
+          <button class="secondary-action full" data-action="close-modal">Cancel</button>`);
+      }
+
+      function confirmBundle(productId) {
+        const product=CATALOG.find(item=>item.id===productId);
+        if (!product) return toast("That sample bundle could not be found.");
+        if (activeAccount().momo < product.price) return toast("Not enough demo wallet balance.");
+        activeAccount().momo=+(activeAccount().momo-product.price).toFixed(2);
+        if (product.data) activeAccount().data=+(activeAccount().data+product.data).toFixed(2);
+        if (product.voice) activeAccount().voice=+(activeAccount().voice+product.voice).toFixed(2);
+        state.subscriptions.unshift({id:`subscription-${Date.now()}-${Math.random().toString(36).slice(2,7)}`,title:product.name,detail:product.description,amount:product.price,status:"active"});
+        addTransaction(product.name,`Added to ${activeAccount().number}`,-product.price,"purchase");
+        const persisted=saveState();
+        updateHome();
+        closeModal();
+        if (persisted) toast("Bundle added to your local demo balances.");
+      }
+
+      function confirmReward(productId, points) {
+        if (state.rewards < points) {
+          closeModal();
+          return toast("Not enough sample points for that reward.");
+        }
+        state.rewards-=points;
+        if (productId==="reward-data") activeAccount().data=+(activeAccount().data+0.5).toFixed(2);
+        else activeAccount().airtime=+(activeAccount().airtime+5).toFixed(2);
+        addTransaction(productId==="reward-data"?"Demo data reward":"Demo airtime reward",`${points} sample points`,0,"reward");
+        const persisted=saveState();
+        updateHome();
+        closeModal();
+        if (persisted) toast("Sample reward redeemed and saved locally.");
+      }
+
+      function validateSend() {
+        const number=document.getElementById("number").value.replace(/[\s()-]/g,"");
+        const amount=Number(document.getElementById("amount").value);
+        const reference=document.getElementById("reference").value.trim() || "Demo transfer";
+        const network=document.getElementById("network").value;
+        if (!/^(?:\+233|0)\d{9}$/.test(number)) {
+          document.getElementById("number").setCustomValidity("Enter a Ghana mobile number such as 0241234567 or +233241234567.");
+          document.getElementById("number").reportValidity();
+          return;
+        }
+        document.getElementById("number").setCustomValidity("");
+        if (!Number.isFinite(amount) || amount <= 0) return toast("Enter an amount greater than zero.");
+        if (amount > activeAccount().momo) return toast("That amount is above the available demo wallet balance.");
+        const localNumber=number.startsWith("+233") ? `0${number.slice(4)}` : number;
+        const recipient=({"0241112233":"Ama Mensah","0201234567":"Kofi Boateng"})[localNumber] || "Mobile wallet";
+        pendingTransfer={number,recipient,amount,reference,network};
+        navigate("send-review");
+      }
+
+      function payTransfer() {
+        if (!pendingTransfer) return toast("There is no transfer ready to pay.");
+        const account=activeAccount();
+        if (!Number.isFinite(pendingTransfer.amount) || pendingTransfer.amount<=0 || pendingTransfer.amount>account.momo) {
+          return toast("The demo wallet balance changed. Review the transfer amount again.");
+        }
+        account.momo=+(account.momo-pendingTransfer.amount).toFixed(2);
+        const detail=`${pendingTransfer.network} · To ${pendingTransfer.recipient} (${pendingTransfer.number}) · Ref: ${pendingTransfer.reference}`;
+        addTransaction(`MoMo transfer · ${pendingTransfer.network}`,detail,-pendingTransfer.amount,"transfer");
+        transferResult={...pendingTransfer,balance:account.momo};
+        state.lastTransfer=transferResult;
+        saveState();
+        pendingTransfer=null;
+        document.getElementById("number").value="";
+        document.getElementById("amount").value="";
+        document.getElementById("reference").value="";
+        document.getElementById("network").value="MTN";
+        navigate("send-success",true);
+      }
+
+      function submitLocalRequest(title, detail) {
+        state.requests.unshift({id:`request-${Date.now()}`,title,detail,time:new Date().toISOString()});
+        const persisted=saveState();
+        renderRoute(currentRoute);
+        if (persisted) toast("Your request was saved in this browser only.");
+      }
+
+      function handleAction(button) {
+        const action=button.dataset.action;
+        switch(action) {
+          case "go-back": goBack(); break;
+          case "close-modal": closeModal(); break;
+          case "home": navigate("home"); break;
+          case "shop": navigate("shop"); break;
+          case "momo": navigate("momo"); break;
+          case "more": navigate("more"); break;
+          case "send": navigate("send"); break;
+          case "balances": navigate("balances"); break;
+          case "services": navigate("services"); break;
+          case "airtime": navigate("airtime"); break;
+          case "just4u": navigate("just4u"); break;
+          case "mashup": navigate("mashup"); break;
+          case "contact": navigate("contact"); break;
+          case "callertunez": navigate("callertunez"); break;
+          case "rewards": navigate("rewards"); break;
+          case "games": navigate("games"); break;
+          case "travel": navigate("travel"); break;
+          case "broadband": navigate("broadband"); break;
+          case "profile": navigate("profile"); break;
+          case "settings": navigate("settings"); break;
+          case "activity": navigate("activity"); break;
+          case "notifications": navigate("notifications"); break;
+          case "statement": navigate("statement"); break;
+          case "cashout": navigate("cashout"); break;
+          case "approvals": navigate("approvals"); break;
+          case "momopay": navigate("momopay"); break;
+          case "banks": navigate("banks"); break;
+          case "xtratime": navigate("xtratime"); break;
+          case "upgrade": navigate("upgrade"); break;
+          case "subscriptions": navigate("subscriptions"); break;
+          case "fraud": navigate("fraud"); break;
+          case "refresh": updateHome(); toast("Sample balances refreshed."); break;
+          case "buy-bundle": chooseProduct(button.dataset.product,button.dataset.price); break;
+          case "confirm-bundle": confirmBundle(button.dataset.product); break;
+          case "confirm-reward": confirmReward(button.dataset.product,Number(button.dataset.points)); break;
+          case "confirm-spend": completeSpend(button.dataset.title,button.dataset.detail,Number(button.dataset.amount),button.dataset.kind); break;
+          case "cancel-transfer": pendingTransfer=null; goBack(); break;
+          case "pay-transfer": payTransfer(); break;
+          case "finish-transfer": transferResult=null; navigate("momo",true); break;
+          case "cancel-subscription": {
+            const subscription=state.subscriptions.find(item=>item.id===button.dataset.subscription);
+            if (!subscription || subscription.status!=="active") return toast("That sample subscription is no longer active.");
+            subscription.status="cancelled";
+            { const persisted=saveState(); navigate("subscriptions",true); if (persisted) toast("Sample subscription cancelled. No refund was issued."); }
+            break;
+          }
+          case "confirm-mashup": {
+            const price=Number(button.dataset.price),data=Number(button.dataset.data),voice=Number(button.dataset.voice);
+            if (!Number.isFinite(price) || price <= 0 || price > activeAccount().momo) return toast("The sample wallet balance is too low for this Mashup.");
+            activeAccount().momo=+(activeAccount().momo-price).toFixed(2);
+            activeAccount().data=+(activeAccount().data+data).toFixed(2);
+            activeAccount().voice=+(activeAccount().voice+voice).toFixed(2);
+            state.subscriptions.unshift({id:`subscription-${Date.now()}-${Math.random().toString(36).slice(2,7)}`,title:"Custom demo Mashup",detail:`${data}GB data · ${voice} voice minutes`,amount:price,status:"active"});
+            addTransaction("Custom demo Mashup",`${data}GB data · ${voice} voice minutes`,-price,"purchase");
+            { const persisted=saveState(); updateHome(); closeModal(); if (persisted) toast("Mashup added to your local demo balances."); } break;
+          }
+          case "play-game": {
+            const picked=Number(document.getElementById("gameNumber").value);
+            const drawn=Math.floor(Math.random()*9)+1;
+            state.gamePlays+=1; const persisted=saveState();
+            document.getElementById("gameResult").textContent=`You picked ${picked}; the draw was ${drawn}. ${picked===drawn?"Nice pick!":"Try another round."} No prize value.${persisted?"": " This play could not be saved."}`;
+            break;
+          }
+          case "set-tune":
+            state.callerTune=button.dataset.tune;
+            { const persisted=saveState();
+            navigate("callertunez",true);
+            if (persisted) toast("Sample caller tune selection saved locally."); }
+            break;
+          case "xtra-advance":
+            activeAccount().airtime=+(activeAccount().airtime+5).toFixed(2);
+            addTransaction("XtraTime demo advance","Added GH₵ 5.00 sample airtime",5,"incoming");
+            { const persisted=saveState(); updateHome(); if (persisted) toast("Sample airtime updated. No advance service was contacted."); }
+            break;
+          case "toggle-payment-method":
+            state.paymentMethod=state.paymentMethod?"":"Demo method · not linked to a bank";
+            { const persisted=saveState(); navigate("banks",true); if (persisted) toast(state.paymentMethod?"Sample method saved locally.":"Sample method removed."); } break;
+          case "mark-read":
+            state.notificationsRead=true; { const persisted=saveState(); navigate("notifications",true); if (persisted) toast("Demo notices marked as read."); } break;
+          case "add-account": {
+            const suffix=String(state.accounts.length+1).padStart(2,"0");
+            state.accounts.push({number:`020 555 01${suffix}`,name:"Demo user",type:"Mobile",airtime:10,data:1,voice:30,sms:20,momo:100});
+            { const persisted=saveState(); navigate("profile",true); if (persisted) toast("A sample account was added locally."); } break;
+          }
+          case "contacts":
+            openModal("Choose a demo contact",`<button class="list-button" data-contact="024 111 2233"><span class="list-icon">A</span><span class="list-copy"><strong>Ama Mensah</strong><small>024 111 2233 · Sample contact</small></span><span class="list-arrow">›</span></button><button class="list-button" data-contact="020 123 4567"><span class="list-icon">K</span><span class="list-copy"><strong>Kofi Boateng</strong><small>020 123 4567 · Sample contact</small></span><span class="list-arrow">›</span></button>`);
+            break;
+          case "clear-demo":
+            openModal("Clear local demo data",`<p class="modal-copy">This restores sample balances and removes demo activity saved by this app on this browser.</p><button class="primary-action full" data-action="confirm-clear">Reset demo data</button><button class="secondary-action full" data-action="close-modal">Cancel</button>`);
+            break;
+          case "confirm-clear":
+            state=baseState(); walletVisible=false; walletVisibilityTouched=false; { const persisted=saveState(); closeModal(); updateHome(); navigate("home"); if (persisted) toast("Local demo data has been reset."); } break;
+          case "create-topup": {
+            const amount=Number(document.getElementById("topupAmount").value);
+            if (!Number.isFinite(amount) || amount < 1 || amount > 500) return toast("Enter a top-up between GH₵ 1 and GH₵ 500.");
+            reviewSpend("Demo airtime top-up",amount,`Adds ${money(amount)} sample airtime.`,"airtime");
+            break;
+          }
+          case "airtime-confirm":
+            if (activeAccount().momo < Number(button.dataset.amount)) return toast("Not enough demo wallet balance.");
+            activeAccount().momo=+(activeAccount().momo-Number(button.dataset.amount)).toFixed(2);
+            activeAccount().airtime=+(activeAccount().airtime+Number(button.dataset.amount)).toFixed(2);
+            addTransaction("Demo airtime top-up","Paid from local demo wallet",-Number(button.dataset.amount),"purchase");
+            { const persisted=saveState(); updateHome(); closeModal(); if (persisted) toast("Demo airtime added locally."); } break;
+          default: break;
+        }
+      }
+
+      function showScreen(route, replace = false, fromPopState = false) {
+        if (route === "shop" || route === "just4u" || route === "airtime") renderShop(route === "just4u" ? "just4u" : route === "airtime" ? "airtime" : "all");
+        if (route === "more") renderMore();
+        else if (!["home","momo","send","shop","just4u","airtime"].includes(route)) renderRoute(route);
+        const screenId = ["home","momo","send"].includes(route) ? route : "dynamicScreen";
+        currentRoute=route;
+        document.querySelectorAll(".screen").forEach(screen=>screen.classList.toggle("active",screen.id===screenId));
+        document.querySelectorAll(".nav-item[data-screen]").forEach(button=>{
+          const active=button.dataset.screen===routeGroup(route);
+          button.classList.toggle("active",active);
+          if (active) button.setAttribute("aria-current","page");
+          else button.removeAttribute("aria-current");
+        });
+        document.getElementById("bottomNav").style.display=["send","send-review","send-success"].includes(route)?"none":"grid";
+        headerFor(route);
+        updateHome();
+        if (!fromPopState && window.location.hash!==`#${route}`) {
+          if (replace) window.history.replaceState({mtnPulse:true,route},"",`#${route}`);
+          else {
+            routeStack.push(route);
+            window.history.pushState({mtnPulse:true,route},"",`#${route}`);
+          }
+        }
+        if (fromPopState && routeStack.length>1) routeStack.pop();
+        window.scrollTo({top:0,behavior:state.settings.reduceMotion?"auto":"smooth"});
+      }
+
+      function handleFormSubmit(event) {
+        const form=event.target;
+        if (!form.matches("form")) return;
+        event.preventDefault();
+        if (!form.reportValidity()) return;
+        if (form.id==="contactForm") {
+          submitLocalRequest("Support request",`${document.getElementById("contactName").value.trim()}: ${document.getElementById("contactMessage").value.trim()}`);
+          form.reset(); return;
+        }
+        if (form.id==="broadbandForm") {
+          submitLocalRequest("Broadband enquiry",`${document.getElementById("broadbandType").value} · ${document.getElementById("area").value.trim()}`);
+          form.reset(); return;
+        }
+        if (form.id==="cashoutForm") {
+          const amount=Number(document.getElementById("cashoutAmount").value);
+          reviewSpend("Demo cashout",amount,`Reference: ${document.getElementById("cashoutReference").value.trim() || "Cash withdrawal"}`,"cashout"); return;
+        }
+        if (form.id==="payForm") {
+          const amount=Number(document.getElementById("payAmount").value);
+          reviewSpend("Demo MoMo Pay",amount,`Merchant: ${document.getElementById("merchant").value.trim()}`,"merchant-payment"); return;
+        }
+        if (form.id==="mashupForm") {
+          const data=Number(document.getElementById("mashupData").value);
+          const voice=Number(document.getElementById("mashupVoice").value);
+          const social=Number(document.getElementById("mashupSocial").value);
+          if (data<0.5 || data>10 || voice<0 || voice>500) return toast("Choose data from 0.5–10GB and voice from 0–500 minutes.");
+          const price=+(data*3+voice*.04+social).toFixed(2);
+          openModal("Review custom Mashup",`<div class="panel"><h3>${data}GB data · ${voice} minutes</h3><p>Social add-on: ${money(social)}</p><strong>${money(price)}</strong></div><p class="modal-copy">Sample estimate only; no provider quote or activation.</p><button class="primary-action full" data-action="confirm-mashup" data-price="${price}" data-data="${data}" data-voice="${voice}">Confirm demo Mashup</button><button class="secondary-action full" data-action="close-modal">Cancel</button>`); return;
+        }
+        if (form.id==="airtimeForm") {
+          const amount=Number(document.getElementById("topupAmount").value);
+          if (amount<1 || amount>500) return toast("Enter a top-up between GH₵ 1 and GH₵ 500.");
+          openModal("Review demo top-up",`<div class="panel"><h3>Top up airtime</h3><p>Amount: ${money(amount)} · from MoMo demo wallet</p><p>Available: ${money(activeAccount().momo)}</p></div><button class="primary-action full" data-action="airtime-confirm" data-amount="${amount}">Confirm demo top-up</button><button class="secondary-action full" data-action="close-modal">Cancel</button>`);
+        }
+      }
+
+      document.addEventListener("click",event=>{
+        const accountButton=event.target.closest("[data-account]");
+        if (accountButton) {
+          const index=Number(accountButton.dataset.account);
+          if (Number.isInteger(index) && state.accounts[index]) {
+            state.selectedAccount=index; const persisted=saveState(); updateHome(); navigate("home");
+            if (persisted) toast(`Showing ${state.accounts[index].number} · demo account.`);
+          }
+          return;
+        }
+        const contactButton=event.target.closest("[data-contact]");
+        if (contactButton) {
+          document.getElementById("number").value=contactButton.dataset.contact.replace(/\s/g,"");
+          closeModal(); document.getElementById("number").focus(); return;
+        }
+        const approvalButton=event.target.closest("[data-approval]");
+        if (approvalButton) {
+          const approval=state.approvals.find(item=>item.id===approvalButton.dataset.approval);
+          if (!approval || approval.status!=="pending") return toast("This sample approval is no longer pending.");
+          if (approvalButton.dataset.result==="approved" && approval.amount>activeAccount().momo) return toast("Not enough demo wallet balance to approve this request.");
+          if (approvalButton.dataset.result==="approved") {
+            activeAccount().momo=+(activeAccount().momo-approval.amount).toFixed(2);
+            addTransaction(approval.title,"Sample approval",-approval.amount,"purchase");
+          }
+          approval.status=approvalButton.dataset.result;
+          const persisted=saveState(); navigate("approvals",true); updateHome();
+          if (persisted) toast(`Sample request ${approval.status}.`); return;
+        }
+        const filterButton=event.target.closest("[data-filter]");
+        if (filterButton) { applyProductFilter(filterButton.dataset.filter); return; }
+        const setting=event.target.closest("[data-setting]");
+        if (setting) {
+          state.settings[setting.dataset.setting]=setting.checked;
+          if (setting.dataset.setting==="maskWallet") { walletVisible=false; walletVisibilityTouched=false; }
+          if (setting.dataset.setting==="reduceMotion") document.documentElement.dataset.reduceMotion=String(setting.checked);
+          saveState(); updateHome();
+          return;
+        }
+        const actionButton=event.target.closest("[data-action]");
+        if (actionButton) { handleAction(actionButton); return; }
+        const screenButton=event.target.closest("[data-screen]");
+        if (screenButton) { showScreen(screenButton.dataset.screen); return; }
+        const cardLink=event.target.closest("[data-screen-link]");
+        if (cardLink) { showScreen(cardLink.dataset.screenLink); }
+      });
+
+      document.addEventListener("keydown",event=>{
+        if (event.key==="Escape" && !modalBackdrop.hidden) closeModal();
+        if ((event.key==="Enter" || event.key===" ") && event.target.matches("[data-screen-link]")) {
+          event.preventDefault(); showScreen(event.target.dataset.screenLink);
+        }
+        if (event.key==="Tab" && !modalBackdrop.hidden) {
+          const focusable=[...modalBackdrop.querySelectorAll("button:not([disabled]),input:not([disabled]),select:not([disabled]),textarea:not([disabled]),[tabindex]:not([tabindex='-1'])")];
+          if (!focusable.length) return;
+          const first=focusable[0],last=focusable[focusable.length-1];
+          if (event.shiftKey && document.activeElement===first) {event.preventDefault();last.focus();}
+          else if (!event.shiftKey && document.activeElement===last) {event.preventDefault();first.focus();}
+        }
+      });
+
+      document.addEventListener("submit",handleFormSubmit);
+      document.addEventListener("input",event=>{
+        if (event.target.id==="shopSearch") {
+          const query=event.target.value.trim().toLowerCase();
+          const activeCategory=document.querySelector("[data-filter].active")?.dataset.filter || "all";
+          filterProductList(activeCategory,query);
+        }
+        if (event.target.id==="mashupData" || event.target.id==="mashupVoice" || event.target.id==="mashupSocial") {
+          const data=Number(document.getElementById("mashupData").value)||0;
+          const voice=Number(document.getElementById("mashupVoice").value)||0;
+          const social=Number(document.getElementById("mashupSocial").value)||0;
+          document.getElementById("mashupCost").textContent=money(+(data*3+voice*.04+social).toFixed(2));
+        }
+      });
+
+      document.addEventListener("change",event=>{
+        if (event.target.id==="mashupSocial") {
+          const data=Number(document.getElementById("mashupData").value)||0;
+          const voice=Number(document.getElementById("mashupVoice").value)||0;
+          const social=Number(event.target.value)||0;
+          document.getElementById("mashupCost").textContent=money(+(data*3+voice*.04+social).toFixed(2));
+        }
+      });
+
+      document.getElementById("eye").addEventListener("click",()=>{
+        const currentlyVisible=walletVisibilityTouched ? walletVisible : !state.settings.maskWallet;
+        walletVisible=!currentlyVisible;
+        walletVisibilityTouched=true;
+        updateHome();
+      });
+      document.getElementById("nextBtn").addEventListener("click",validateSend);
+      modalBackdrop.addEventListener("click",event=>{
+        if (event.target===modalBackdrop) closeModal();
+      });
+      window.addEventListener("popstate",()=>{
+        const route=window.location.hash.slice(1);
+        showScreen(routeNames.has(route)?route:"home",true,true);
+      });
+
+      const initialRoute=window.location.hash.slice(1);
+      routeStack=[routeNames.has(initialRoute)?initialRoute:"home"];
+      document.documentElement.dataset.reduceMotion=String(state.settings.reduceMotion);
+      showScreen(routeStack[0],true);
+      if (!window.location.hash) window.history.replaceState({mtnPulse:true,route:"home"},"","#home");
+    })();
+  </script>
+</body>
+</html>
